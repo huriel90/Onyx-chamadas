@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040d">
+<title>Onyx Streaming</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--l:#2a1d44;--r:#8b5cf6;--r2:#a78bfa;--m:#9a8fb8}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:#07040d;color:#f5f0ff;font:16px/1.5 Sora,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.bg{position:fixed;inset:0;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);animation:fl 14s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:340px;height:340px;background:#6d28d9;top:-80px;left:-90px;opacity:.55}
+.bg i:nth-child(2){width:300px;height:300px;background:#c026d3;bottom:-60px;right:-80px;opacity:.35;animation-delay:-6s}
+@keyframes fl{to{transform:translate(40px,60px) scale(1.15)}}
+#home{position:relative;height:100%;overflow:auto;display:grid;place-items:center;padding:24px 20px}
+.card{width:100%;max-width:400px;padding:28px 24px;border-radius:28px;background:#150d24b8;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--l)}
+.card>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.card>:nth-child(2){animation-delay:.1s}.card>:nth-child(3){animation-delay:.2s}.card>:nth-child(4){animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.marca{width:64px;height:64px;margin-bottom:14px;animation:pl 3s ease-in-out infinite!important}
+@keyframes pl{50%{filter:drop-shadow(0 0 22px #a78bfa);transform:scale(1.06)}}
+.logo{font-weight:800;font-size:42px;letter-spacing:-1.5px;line-height:1}
+.logo span{color:var(--r2)}
+.sub{color:var(--m);margin:10px 0 22px;font-size:15px}
+input{width:100%;padding:15px 16px;background:#0e081a;border:1px solid var(--l);border-radius:14px;margin-bottom:12px}
+input:focus,button:focus-visible{outline:2px solid var(--r2);outline-offset:2px}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 8px 24px #6d28d955;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:none;border:1px solid var(--r);box-shadow:none}
+.btn:disabled{opacity:.5}
+.ou{display:flex;align-items:center;gap:12px;color:var(--m);font-size:13px;margin:18px 0}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--l)}
+.erro{color:#f87171;margin-top:12px;min-height:24px;font-size:14px}
+.conv{color:var(--m);margin-bottom:14px}.conv b{color:var(--r2)}
+.por{text-align:center;color:var(--m);font-size:13px;margin-top:8px}
+.por b{background:linear-gradient(90deg,#c4b5fd,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+#sala{position:relative;height:100%;display:flex;flex-direction:column}
+#topo{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+#topo .l{display:flex;align-items:center;gap:8px;font-weight:800}
+#qtd{font-size:13px;color:var(--m);margin-right:8px}
+.chip{border:1px solid var(--l);background:#150d24b8;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--r2);cursor:pointer}
+#grade{flex:1;min-height:0;display:grid;gap:10px;padding:6px 10px calc(100px + env(safe-area-inset-bottom));grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));grid-auto-rows:minmax(200px,1fr);overflow:auto}
+.tile{position:relative;background:#150d24cc;border:2px solid var(--l);border-radius:22px;overflow:hidden;display:grid;place-items:center;transition:border-color .2s,box-shadow .2s}
+.tile.fala{border-color:var(--r2);box-shadow:0 0 0 3px #8b5cf655,0 0 28px #8b5cf688}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile video.esp{transform:scaleX(-1)}
+.tile.tela{border-color:var(--r);grid-column:1/-1}
+.tile.tela video{object-fit:contain;background:#000}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#6d28d9);display:grid;place-items:center;font-size:34px;font-weight:800}
+.nome{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:#000a;padding:3px 11px;border-radius:999px;font-size:13px;max-width:85%}
+.nome i{display:grid;color:#fca5a5}.nome svg{width:14px;height:14px}
+.ondas{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:4px;height:36px;padding:6px 12px;border-radius:999px;background:#000a;opacity:0;transition:opacity .2s}
+.tile.fala .ondas{opacity:1}
+.ondas b{width:4px;height:100%;border-radius:4px;background:linear-gradient(#e9d5ff,#8b5cf6);transform:scaleY(.12);transform-origin:bottom}
+#barra{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:9px 11px;border-radius:999px;background:#150d24cc;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--l);z-index:5}
+.rb{width:46px;height:46px;border-radius:50%;border:0;background:#ffffff17;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.rb:active{transform:scale(.88)}
+.rb svg{width:21px;height:21px}
+.rb.off{background:#4a1626;color:#fca5a5}
+.rb.on{background:var(--r)}
+.rb.sair{background:#dc2626}.rb.sair svg{transform:rotate(135deg)}
+#folha{position:fixed;inset:0;z-index:10;background:#0008;display:flex;align-items:flex-end}
+.painel{width:100%;background:#150d24;border-top:1px solid var(--l);border-radius:26px 26px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));animation:sf .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes sf{from{transform:translateY(100%)}}
+.alca{width:44px;height:4px;border-radius:4px;background:var(--l);margin:0 auto 16px}
+.reacoes{display:flex;justify-content:space-around;margin-bottom:14px}
+.reacoes button{font-size:30px;background:#0e081a;border:1px solid var(--l);border-radius:50%;width:56px;height:56px;cursor:pointer;transition:transform .15s}
+.reacoes button:active{transform:scale(1.25)}
+.item{display:flex;align-items:center;gap:14px;width:100%;padding:14px;background:#0e081a;border:1px solid var(--l);border-radius:14px;margin-bottom:8px;cursor:pointer;text-align:left}
+.item svg{width:20px;height:20px;color:var(--r2)}
+.item small{margin-left:auto;color:var(--m)}
+.react{position:fixed;bottom:110px;z-index:9;font-size:40px;text-align:center;pointer-events:none;animation:sr 2.6s ease-out forwards}
+.react span{display:block;font-size:11px;background:#000a;border-radius:8px;padding:0 8px}
+@keyframes sr{to{transform:translateY(-55vh) scale(1.3);opacity:0}}
+#toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-90px);background:#1e1233;border:1px solid var(--r);padding:10px 18px;border-radius:999px;z-index:20;font-size:14px;transition:transform .3s;max-width:90%;text-align:center}
+#toast.m{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+
+<main id="home">
+ <div class="card">
+  <svg class="marca" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d5ff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><polygon points="32,3 59,23 32,61 5,23" fill="url(#g)"/><polygon points="32,3 44,23 32,61 20,23" fill="#fff" opacity=".18"/></svg>
+  <h1 class="logo">Onyx<span>.</span><br>Streaming</h1>
+  <p class="sub">Chamadas com áudio, vídeo e tela compartilhada. Sem cadastro.</p>
+  <div>
+   <input id="nome" placeholder="Seu nome" maxlength="30" autocomplete="name">
+   <div id="novo">
+    <button class="btn" id="btnCriar">Criar sala</button>
+    <div class="ou">ou entre em uma</div>
+    <input id="campo" placeholder="Cole o link ou o código da sala">
+    <button class="btn sec" id="btnCod">Entrar na sala</button>
+   </div>
+   <div id="convite" class="hidden">
+    <p class="conv">Você foi convidado para a sala <b id="cod"></b></p>
+    <button class="btn" id="btnConv">Entrar na sala</button>
+   </div>
+   <p class="erro" id="erro"></p>
+  </div>
+  <p class="por">Criado por <b>Huriel</b></p>
+ </div>
+</main>
+
+<section id="sala" class="hidden">
+ <div id="topo">
+  <div class="l"><svg width="24" height="24" viewBox="0 0 64 64"><polygon points="32,3 59,23 32,61 5,23" fill="#8b5cf6"/></svg>Onyx</div>
+  <div><span id="qtd"></span><button class="chip" id="chip"></button></div>
+ </div>
+ <div id="grade"></div>
+ <div id="barra">
+  <button class="rb" id="bMic" aria-label="Microfone"></button>
+  <button class="rb" id="bCam" aria-label="Câmera"></button>
+  <button class="rb" id="bVirar" aria-label="Virar câmera"></button>
+  <button class="rb" id="bTela" aria-label="Compartilhar tela"></button>
+  <button class="rb" id="bMais" aria-label="Mais opções"></button>
+  <button class="rb sair" id="bSair" aria-label="Sair"></button>
+ </div>
+ <div id="audios" class="hidden"></div>
+</section>
+
+<div id="folha" class="hidden">
+ <div class="painel">
+  <div class="alca"></div>
+  <div class="reacoes"><button>👍</button><button>❤️</button><button>😂</button><button>🔥</button><button>👏</button></div>
+  <button class="item" id="iLink"><span id="icL"></span>Copiar link da sala</button>
+  <button class="item" id="iCheia"><span id="icC"></span>Tela cheia</button>
+  <div class="item" style="cursor:default"><span id="icH"></span>Código da sala<small id="iCod"></small></div>
+  <p class="por">Onyx Streaming · by <b>Huriel</b></p>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.js"></script>
+<script>
+const {Room,RoomEvent,Track}=LivekitClient;
+const $=id=>document.getElementById(id);
+const I={
+mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+cam:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+virar:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+tela:'<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+mais:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+sair:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+cheia:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+hash:'<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>'
+};
+const X='<line x1="1" y1="1" x2="23" y2="23"/>';
+const ic=(n,cortado)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+I[n]+(cortado?X:'')+'</svg>';
+
+let codigo=new URLSearchParams(location.search).get('sala'),room,frente=true,ac;
+const ans=new Map();
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('m');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('m'),2600)}
+function limpar(t){return (t||'').trim().replace(/^.*sala=/,'').split('&')[0].replace(/[^a-z0-9-]/gi,'').slice(0,40)}
+
+try{$('nome').value=localStorage.getItem('onyx-nome')||''}catch(e){}
+if(codigo){codigo=limpar(codigo);$('novo').classList.add('hidden');$('convite').classList.remove('hidden');$('cod').textContent=codigo}
+
+async function ir(sala){
+ const nome=$('nome').value.trim();
+ if(!nome){$('erro').textContent='Digite seu nome para entrar.';return}
+ if(!sala){$('erro').textContent='Cole o link ou o código da sala.';return}
+ try{localStorage.setItem('onyx-nome',nome)}catch(e){}
+ codigo=sala;$('erro').textContent='';
+ document.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{await entrar(nome)}catch(e){
+  $('erro').textContent='Não foi possível entrar: '+(e.message||e);
+  document.querySelectorAll('.btn').forEach(b=>b.disabled=false)}
+}
+$('btnCriar').onclick=()=>ir(Math.random().toString(36).slice(2,8));
+$('btnCod').onclick=()=>ir(limpar($('campo').value));
+$('btnConv').onclick=()=>ir(codigo);
+
+async function entrar(nome){
+ const r=await fetch('/.netlify/functions/token?room='+codigo+'&name='+encodeURIComponent(nome));
+ const d=await r.json();
+ if(!r.ok)throw new Error(d.error||'erro no servidor');
+ room=new Room({adaptiveStream:true,dynacast:true});
+ [RoomEvent.TrackSubscribed,RoomEvent.TrackUnsubscribed,RoomEvent.ParticipantConnected,RoomEvent.ParticipantDisconnected,RoomEvent.LocalTrackPublished,RoomEvent.LocalTrackUnpublished,RoomEvent.TrackMuted,RoomEvent.TrackUnmuted].forEach(ev=>room.on(ev,desenhar));
+ room.on(RoomEvent.TrackSubscribed,t=>{if(t.kind==='audio')$('audios').appendChild(t.attach())});
+ room.on(RoomEvent.TrackUnsubscribed,t=>t.detach().forEach(el=>el.remove()));
+ room.on(RoomEvent.DataReceived,(pl,p)=>{try{reacao(JSON.parse(new TextDecoder().decode(pl)).e,p&&p.name)}catch(e){}});
+ room.on(RoomEvent.Disconnected,()=>location.reload());
+ await room.connect(d.url,d.token);
+ history.replaceState(null,'','?sala='+codigo);
+ $('home').classList.add('hidden');$('sala').classList.remove('hidden');
+ $('chip').textContent=codigo;$('iCod').textContent=codigo;
+ try{await room.localParticipant.setMicrophoneEnabled(true)}catch(e){toast('Microfone bloqueado. Libere nas configurações do navegador.')}
+ try{await room.localParticipant.setCameraEnabled(true)}catch(e){}
+ desenhar();
+}
+
+function tile(p,pub,tela){
+ const el=document.createElement('div');el.className='tile'+(tela?' tela':'');
+ if(pub&&pub.track&&!pub.isMuted){const v=pub.track.attach();if(p.isLocal&&frente&&!tela)v.classList.add('esp');el.appendChild(v)}
+ else{const a=document.createElement('div');a.className='avatar';a.textContent=(p.name||'?')[0].toUpperCase();el.appendChild(a)}
+ if(!tela){el._p=p;el.classList.add('cam');el.insertAdjacentHTML('beforeend','<div class="ondas"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>')}
+ const n=document.createElement('span');n.className='nome';
+ if(!tela&&!p.isMicrophoneEnabled)n.insertAdjacentHTML('beforeend','<i>'+ic('mic',1)+'</i>');
+ n.append((p.name||'Convidado')+(tela?' (tela)':'')+(p.isLocal?' (você)':''));
+ el.appendChild(n);return el;
+}
+
+function desenhar(){
+ if(!room)return;
+ const g=$('grade');g.innerHTML='';
+ const todos=[room.localParticipant,...room.remoteParticipants.values()];
+ todos.forEach(p=>{const t=p.getTrackPublication(Track.Source.ScreenShare);if(t&&t.track)g.appendChild(tile(p,t,true))});
+ todos.forEach(p=>g.appendChild(tile(p,p.getTrackPublication(Track.Source.Camera),false)));
+ $('qtd').textContent=todos.length+(todos.length===1?' pessoa':' pessoas');
+ const lp=room.localParticipant;
+ $('bMic').innerHTML=ic('mic',!lp.isMicrophoneEnabled);$('bMic').className='rb '+(lp.isMicrophoneEnabled?'':'off');
+ $('bCam').innerHTML=ic('cam',!lp.isCameraEnabled);$('bCam').className='rb '+(lp.isCameraEnabled?'':'off');
+ $('bTela').className='rb '+(lp.isScreenShareEnabled?'on':'');
+}
+
+function nivel(p){
+ const pub=p.getTrackPublication(Track.Source.Microphone);
+ if(!pub||!pub.track||pub.isMuted||!ac)return 0;
+ const mt=pub.track.mediaStreamTrack;if(!mt)return 0;
+ let a=ans.get(mt.id);
+ if(!a){const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(new MediaStream([mt])).connect(an);a={an,buf:new Uint8Array(an.fftSize)};ans.set(mt.id,a)}
+ a.an.getByteTimeDomainData(a.buf);
+ let s=0;for(const v of a.buf){const x=(v-128)/128;s+=x*x}
+ return Math.min(1,Math.sqrt(s/a.buf.length)*5);
+}
+function anima(){
+ if(ac&&ac.state==='suspended')ac.resume();
+ const t=Date.now();
+ document.querySelectorAll('.tile.cam').forEach(el=>{
+  const n=el._p?nivel(el._p):0;
+  el.classList.toggle('fala',n>.08);
+  el.querySelectorAll('.ondas b').forEach((b,i)=>{
+   const alvo=n>.05?.2+n*(.6+.4*Math.sin(t/110+i*1.4)):.12;
+   b._h=(b._h||.12)+(alvo-(b._h||.12))*.35;
+   b.style.transform='scaleY('+Math.min(1,b._h)+')';
+  });
+ });
+ requestAnimationFrame(anima);
+}
+anima();
+
+$('bMic').onclick=async()=>{await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled);desenhar()};
+$('bCam').onclick=async()=>{try{await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled)}catch(e){toast('Câmera indisponível.')}desenhar()};
+$('bVirar').onclick=async()=>{
+ const pub=room.localParticipant.getTrackPublication(Track.Source.Camera);
+ if(!pub||!pub.track){toast('Ligue a câmera primeiro.');return}
+ try{frente=!frente;await pub.track.restartTrack({facingMode:frente?'user':'environment'});desenhar()}
+ catch(e){frente=!frente;toast('Não foi possível virar a câmera.')}
+};
+$('bTela').onclick=async()=>{
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){toast('Compartilhar tela só funciona no computador. No celular, use o app Onyx.');return}
+ try{await room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled,{audio:true})}catch(e){}
+ desenhar();
+};
+$('bSair').onclick=()=>room.disconnect();
+$('bMais').onclick=()=>$('folha').classList.remove('hidden');
+$('folha').onclick=e=>{if(e.target===$('folha'))$('folha').classList.add('hidden')};
+
+async function copiar(){
+ try{await navigator.clipboard.writeText(location.href);toast('Link copiado. Envie para a pessoa entrar.')}
+ catch(e){prompt('Copie o link:',location.href)}
+}
+$('iLink').onclick=()=>{copiar();$('folha').classList.add('hidden')};
+$('chip').onclick=copiar;
+$('iCheia').onclick=()=>{$('folha').classList.add('hidden');try{document.documentElement.requestFullscreen()}catch(e){}};
+
+function reacao(e,nome){
+ const d=document.createElement('div');d.className='react';
+ d.style.left=(12+Math.random()*68)+'%';
+ d.textContent=e;
+ const s=document.createElement('span');s.textContent=nome||'Você';d.appendChild(s);
+ document.body.appendChild(d);setTimeout(()=>d.remove(),2700);
+}
+document.querySelectorAll('.reacoes button').forEach(b=>b.onclick=()=>{
+ const e=b.textContent;reacao(e,'Você');
+ try{room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({e})),{reliable:true})}catch(x){}
+ $('folha').classList.add('hidden');
+});
+
+$('bVirar').innerHTML=ic('virar');$('bTela').innerHTML=ic('tela');$('bMais').innerHTML=ic('mais');$('bSair').innerHTML=ic('sair');
+$('icL').innerHTML=ic('link');$('icC').innerHTML=ic('cheia');$('icH').innerHTML=ic('hash');
+</script>
+</body>
+</html>
