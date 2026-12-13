@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onyx Streaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0915;--panel:#181026;--line:#2e2147;--roxo:#8b5cf6;--roxo2:#a78bfa;--txt:#f3eeff;--mudo:#9a8fb8;--erro:#f87171}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font:400 16px/1.5 Sora,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+#home{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 50% at 50% 0,#2a1559 0,transparent 70%)}
+.card{width:100%;max-width:400px}
+.logo{font-weight:800;font-size:44px;letter-spacing:-1.5px;line-height:1}
+.logo span{color:var(--roxo2)}
+.sub{color:var(--mudo);margin:12px 0 28px}
+input{width:100%;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+input:focus,button:focus-visible{outline:2px solid var(--roxo2);outline-offset:2px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--roxo);font-weight:600;cursor:pointer}
+.btn:active{background:#7c3aed}
+.erro{color:var(--erro);margin-top:12px;min-height:24px}
+#sala{height:100%;display:flex;flex-direction:column}
+#topo{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+#topo b{font-weight:800}
+#topo small{color:var(--mudo)}
+#grade{flex:1;display:grid;gap:8px;padding:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));grid-auto-rows:minmax(180px,1fr);overflow:auto}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile.tela{border-color:var(--roxo);grid-column:1/-1}
+.tile.tela video{object-fit:contain;background:#000}
+.tile .nome{position:absolute;left:10px;bottom:10px;background:#000a;padding:2px 10px;border-radius:8px;font-size:13px}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--roxo);display:grid;place-items:center;font-size:30px;font-weight:800}
+#barra{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line)}
+#barra button{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+#barra button.off{background:#3b1220;border-color:#7f1d3a}
+#barra button.on{background:var(--roxo);border-color:var(--roxo)}
+#barra button:disabled{opacity:.4;cursor:not-allowed}
+#barra .sair{background:#7f1d1d;border-color:#7f1d1d}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <div class="card">
+    <h1 class="logo">Onyx<span>.</span><br>Streaming</h1>
+    <p class="sub">Chamada com áudio, vídeo e compartilhamento de tela. Crie uma sala e envie o link.</p>
+    <input id="nome" placeholder="Seu nome" maxlength="30" autocomplete="name">
+    <button class="btn" id="entrar">Criar sala</button>
+    <p class="erro" id="erro"></p>
+  </div>
+</main>
+
+<section id="sala" class="hidden">
+  <div id="topo"><b>Onyx Streaming</b><small id="qtd"></small></div>
+  <div id="grade"></div>
+  <div id="barra">
+    <button id="bMic">Microfone</button>
+    <button id="bCam">Câmera</button>
+    <button id="bTela">Compartilhar tela</button>
+    <button id="bLink">Copiar link</button>
+    <button id="bSair" class="sair">Sair</button>
+  </div>
+  <div id="audios" class="hidden"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.js"></script>
+<script>
+const { Room, RoomEvent, Track } = LivekitClient;
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let codigo = params.get('sala');
+let room;
+
+if (codigo) $('entrar').textContent = 'Entrar na sala';
+try { $('nome').value = localStorage.getItem('onyx-nome') || ''; } catch (e) {}
+
+$('entrar').onclick = async () => {
+  const nome = $('nome').value.trim();
+  if (!nome) { $('erro').textContent = 'Digite seu nome para entrar.'; return; }
+  try { localStorage.setItem('onyx-nome', nome); } catch (e) {}
+  if (!codigo) {
+    codigo = Math.random().toString(36).slice(2, 8);
+    history.replaceState(null, '', '?sala=' + codigo);
+  }
+  $('entrar').disabled = true;
+  $('erro').textContent = '';
+  try { await entrar(nome); }
+  catch (e) {
+    $('erro').textContent = 'Não foi possível entrar: ' + (e.message || e);
+    $('entrar').disabled = false;
+  }
+};
+
+async function entrar(nome) {
+  const r = await fetch('/.netlify/functions/token?room=' + codigo + '&name=' + encodeURIComponent(nome));
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'erro no servidor');
+
+  room = new Room({ adaptiveStream: true, dynacast: true });
+  [RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.ParticipantConnec
