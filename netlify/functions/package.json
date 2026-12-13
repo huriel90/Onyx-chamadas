@@ -1,6 +1,0 @@
-{
-  "name": "onyx-streaming",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": { "livekit-server-sdk": "^2.6.1" }
-}
